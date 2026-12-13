@@ -88,8 +88,9 @@ async function buscarFuncionariaPorEmail(email) {
 
 /**
  * Troca o código do Google por tokens e devolve o JWT do painel:
- * - proprietária (ADMIN_EMAIL) e admins extras (ADMIN_EMAILS_EXTRAS): "admin", acesso a tudo;
- * - funcionária cadastrada pela proprietária: "profissional", e a agenda dela fica conectada.
+ * - proprietária (ADMIN_EMAIL): "admin", acesso a tudo;
+ * - funcionária cadastrada pela proprietária: "profissional", e a agenda dela fica conectada;
+ * - admins extras (ADMIN_EMAILS_EXTRAS) que não estão na Equipe: "admin", acesso a tudo.
  */
 export async function loginAdmin(code, state) {
   let equipe
@@ -128,12 +129,15 @@ export async function loginAdmin(code, state) {
     return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1d" })
   }
 
-  if (adminsExtras().includes(emailLogado)) {
-    return jwt.sign({ role: "admin", email: emailLogado }, process.env.JWT_SECRET, { expiresIn: "1d" })
-  }
-
+  // Quem está na Equipe entra como profissional mesmo se o e-mail também estiver em
+  // ADMIN_EMAILS_EXTRAS: senão ganharia acesso total e a agenda dela nunca seria conectada
   const funcionaria = await buscarFuncionariaPorEmail(emailLogado)
-  if (!funcionaria) throw semAcesso
+  if (!funcionaria) {
+    if (adminsExtras().includes(emailLogado)) {
+      return jwt.sign({ role: "admin", email: emailLogado }, process.env.JWT_SECRET, { expiresIn: "1d" })
+    }
+    throw semAcesso
+  }
 
   if (tokens.refresh_token) {
     const { error } = await supabase
