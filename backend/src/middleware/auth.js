@@ -27,7 +27,7 @@ function adminEmail() {
 }
 
 // Outras pessoas com acesso ao painel; a Agenda e os e-mails continuam na conta de ADMIN_EMAIL
-function adminsExtras() {
+export function adminsExtras() {
   return (process.env.ADMIN_EMAILS_EXTRAS || "")
     .split(",")
     .map(email => email.trim().toLowerCase())
@@ -89,7 +89,8 @@ async function buscarFuncionariaPorEmail(email) {
 /**
  * Troca o código do Google por tokens e devolve o JWT do painel:
  * - proprietária (ADMIN_EMAIL): "admin", acesso a tudo;
- * - funcionária cadastrada pela proprietária: "profissional", e a agenda dela fica conectada;
+ * - quem está na Equipe: "profissional", e a agenda dela fica conectada; se o e-mail também
+ *   estiver em ADMIN_EMAILS_EXTRAS, entra como "admin" (dona do studio), com a agenda dela;
  * - admins extras (ADMIN_EMAILS_EXTRAS) que não estão na Equipe: "admin", acesso a tudo.
  */
 export async function loginAdmin(code, state) {
@@ -129,8 +130,7 @@ export async function loginAdmin(code, state) {
     return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1d" })
   }
 
-  // Quem está na Equipe entra como profissional mesmo se o e-mail também estiver em
-  // ADMIN_EMAILS_EXTRAS: senão ganharia acesso total e a agenda dela nunca seria conectada
+  // Quem está na Equipe passa por aqui para conectar a própria agenda, mesmo sendo admin extra
   const funcionaria = await buscarFuncionariaPorEmail(emailLogado)
   if (!funcionaria) {
     if (adminsExtras().includes(emailLogado)) {
@@ -147,7 +147,9 @@ export async function loginAdmin(code, state) {
     if (error) console.error("Erro ao conectar a agenda da profissional:", error.message)
   }
 
-  const payload = { role: "profissional", email: emailLogado, profissional_id: funcionaria.id, nome: funcionaria.nome }
+  // Na Equipe e em ADMIN_EMAILS_EXTRAS: a dona do studio, com acesso total e a própria agenda
+  const role = adminsExtras().includes(emailLogado) ? "admin" : "profissional"
+  const payload = { role, email: emailLogado, profissional_id: funcionaria.id, nome: funcionaria.nome }
   return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1d" })
 }
 

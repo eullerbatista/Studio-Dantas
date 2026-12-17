@@ -1,5 +1,5 @@
 import { supabase } from "../config/supabase.js"
-import { normalizarEmail } from "../middleware/auth.js"
+import { adminsExtras, normalizarEmail } from "../middleware/auth.js"
 import { emailDaProprietaria, esquecerProprietariaEmCache, garantirProprietaria } from "../services/profissionais.js"
 
 // Valida o que a proprietária preencheu: nome, e-mail Google e serviços que ela realiza
@@ -71,12 +71,15 @@ export async function listarEquipe(req, res) {
 
   if (error) return res.status(400).json({ error: error.message })
   const admin = req.user.role === "admin"
+  const extras = adminsExtras()
   res.json(data.map(p => ({
     id: p.id,
     nome: p.nome,
     // E-mail só para a proprietária, que administra a equipe
     email: admin ? p.email : undefined,
     proprietaria: p.proprietaria,
+    // Na Equipe e em ADMIN_EMAILS_EXTRAS: a dona do studio (o cadastro "proprietaria" é o da conta técnica)
+    dona: !p.proprietaria && extras.includes(p.email.toLowerCase()),
     agenda_conectada: p.proprietaria || !!p.google_refresh_token,
     servicos: p.profissionais_servicos.map(v => v.servico_id),
   })))

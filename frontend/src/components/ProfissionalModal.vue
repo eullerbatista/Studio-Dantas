@@ -79,6 +79,7 @@ export interface Profissional {
   nome: string
   email?: string
   proprietaria: boolean
+  dona?: boolean
   agenda_conectada: boolean
   servicos: number[]
 }

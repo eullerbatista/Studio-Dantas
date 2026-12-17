@@ -170,7 +170,9 @@
           <tr v-for="p in profissionais" :key="p.id">
             <td data-label="Nome">
               {{ p.nome }}
-              <span v-if="p.proprietaria" class="selo-desativado">Proprietária</span>
+              <!-- O cadastro "proprietaria" é o da conta técnica (ADMIN_EMAIL), do desenvolvedor -->
+              <span v-if="p.proprietaria" class="selo-desativado">Desenvolvedor</span>
+              <span v-else-if="p.dona" class="selo-desativado">Proprietária</span>
             </td>
             <td data-label="E-mail Google">{{ p.email }}</td>
             <td data-label="Serviços">{{ resumoServicos(p) }}</td>
