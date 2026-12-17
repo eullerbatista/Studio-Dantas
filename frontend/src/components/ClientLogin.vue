@@ -26,16 +26,19 @@
         <span>Telefone</span>
         <input :value="telefone" type="tel" autocomplete="username" readonly class="somente-leitura" />
       </label>
-      <label class="campo">
-        <span>Senha</span>
-        <input
-          v-model="senha"
-          type="password"
-          autocomplete="current-password"
-          required
-          autofocus
-        />
-      </label>
+      <div class="campo">
+        <label for="senha-login">Senha</label>
+        <CampoSenha v-slot="{ tipo }">
+          <input
+            id="senha-login"
+            v-model="senha"
+            :type="tipo"
+            autocomplete="current-password"
+            required
+            autofocus
+          />
+        </CampoSenha>
+      </div>
       <button type="submit" :disabled="enviando">Entrar</button>
       <button type="button" class="voltar" @click="irPara('esqueci')">Esqueci minha senha</button>
       <button type="button" class="voltar" @click="recomecar">Usar outro telefone</button>
@@ -66,25 +69,31 @@
         <span>E-mail</span>
         <input v-model="email" type="email" autocomplete="email" required />
       </label>
-      <label class="campo">
-        <span>Crie uma senha (mín. 8 caracteres)</span>
-        <input
-          v-model="senha"
-          type="password"
-          autocomplete="new-password"
-          minlength="8"
-          required
-        />
-      </label>
-      <label class="campo">
-        <span>Confirme a senha</span>
-        <input
-          v-model="senhaConfirmacao"
-          type="password"
-          autocomplete="new-password"
-          required
-        />
-      </label>
+      <div class="campo">
+        <label for="senha-cadastro">Crie uma senha (mín. 8 caracteres)</label>
+        <CampoSenha v-slot="{ tipo }">
+          <input
+            id="senha-cadastro"
+            v-model="senha"
+            :type="tipo"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          />
+        </CampoSenha>
+      </div>
+      <div class="campo">
+        <label for="senha-cadastro-confirmacao">Confirme a senha</label>
+        <CampoSenha v-slot="{ tipo }">
+          <input
+            id="senha-cadastro-confirmacao"
+            v-model="senhaConfirmacao"
+            :type="tipo"
+            autocomplete="new-password"
+            required
+          />
+        </CampoSenha>
+      </div>
       <button type="submit" :disabled="enviando">Cadastrar</button>
       <button type="button" class="voltar" @click="recomecar">Usar outro telefone</button>
     </form>
@@ -103,25 +112,31 @@
         <span>E-mail</span>
         <input v-model="email" type="email" autocomplete="email" required />
       </label>
-      <label class="campo">
-        <span>Crie uma senha (mín. 8 caracteres)</span>
-        <input
-          v-model="senha"
-          type="password"
-          autocomplete="new-password"
-          minlength="8"
-          required
-        />
-      </label>
-      <label class="campo">
-        <span>Confirme a senha</span>
-        <input
-          v-model="senhaConfirmacao"
-          type="password"
-          autocomplete="new-password"
-          required
-        />
-      </label>
+      <div class="campo">
+        <label for="senha-criar">Crie uma senha (mín. 8 caracteres)</label>
+        <CampoSenha v-slot="{ tipo }">
+          <input
+            id="senha-criar"
+            v-model="senha"
+            :type="tipo"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          />
+        </CampoSenha>
+      </div>
+      <div class="campo">
+        <label for="senha-criar-confirmacao">Confirme a senha</label>
+        <CampoSenha v-slot="{ tipo }">
+          <input
+            id="senha-criar-confirmacao"
+            v-model="senhaConfirmacao"
+            :type="tipo"
+            autocomplete="new-password"
+            required
+          />
+        </CampoSenha>
+      </div>
       <button type="submit" :disabled="enviando">Salvar e entrar</button>
       <button type="button" class="voltar" @click="recomecar">Usar outro telefone</button>
     </form>
@@ -142,26 +157,32 @@
 
     <!-- 6) Link do e-mail (/redefinir-senha?token=...) -->
     <form v-else-if="etapa === 'redefinir'" @submit.prevent="redefinir">
-      <label class="campo">
-        <span>Nova senha (mín. 8 caracteres)</span>
-        <input
-          v-model="senha"
-          type="password"
-          autocomplete="new-password"
-          minlength="8"
-          required
-          autofocus
-        />
-      </label>
-      <label class="campo">
-        <span>Confirme a nova senha</span>
-        <input
-          v-model="senhaConfirmacao"
-          type="password"
-          autocomplete="new-password"
-          required
-        />
-      </label>
+      <div class="campo">
+        <label for="senha-nova">Nova senha (mín. 8 caracteres)</label>
+        <CampoSenha v-slot="{ tipo }">
+          <input
+            id="senha-nova"
+            v-model="senha"
+            :type="tipo"
+            autocomplete="new-password"
+            minlength="8"
+            required
+            autofocus
+          />
+        </CampoSenha>
+      </div>
+      <div class="campo">
+        <label for="senha-nova-confirmacao">Confirme a nova senha</label>
+        <CampoSenha v-slot="{ tipo }">
+          <input
+            id="senha-nova-confirmacao"
+            v-model="senhaConfirmacao"
+            :type="tipo"
+            autocomplete="new-password"
+            required
+          />
+        </CampoSenha>
+      </div>
       <button type="submit" :disabled="enviando">Salvar nova senha</button>
       <button type="button" class="voltar" @click="recomecar">Voltar para o login</button>
     </form>
@@ -176,6 +197,7 @@ import { useRoute, useRouter } from 'vue-router'
 import api, { mensagemDeErro } from '../services/api'
 import { setSession } from '../composables/useAuth'
 import { mascararTelefone } from '../utils/telefone'
+import CampoSenha from './CampoSenha.vue'
 
 type Etapa = 'telefone' | 'senha' | 'cadastro' | 'criarSenha' | 'esqueci' | 'redefinir'
 
@@ -358,7 +380,8 @@ function redefinir() {
   display: block;
   margin-bottom: 0.8rem;
 }
-.campo span {
+.campo span,
+.campo label {
   display: block;
   margin-bottom: 0.3rem;
   font-size: 0.8rem;
